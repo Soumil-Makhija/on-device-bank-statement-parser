@@ -103,7 +103,7 @@ Evaluation runs the production PDF, inference and validation pipeline. It report
 
 Recorded results and their runtime details are in [evaluation/results](evaluation/results). The default Qwen3 4B model achieved **94.4% extraction F1**, **94.1% category accuracy** on exact matches, and **88.9% end-to-end category recall**. One wrapped description was incomplete and one matched row had the wrong category. The smaller Qwen2.5 1.5B model failed the reference checks (59.3% F1, 37.5% category accuracy); its report is retained.
 
-This tiny dataset measures the included synthetic layouts. It cannot establish accuracy on your bank's PDFs. Temperature zero improves reproducibility but does not guarantee identical output across runtime, hardware or model versions.
+This is a development evaluation used during implementation and model selection, not a held-out validation set. It measures the included synthetic layouts and cannot establish accuracy on your bank's PDFs. Temperature zero improves reproducibility but does not guarantee identical output across runtime, hardware or model versions.
 
 ## Validation and privacy
 

@@ -1,12 +1,33 @@
 {
   "schema_version": 1,
-  "evaluated_at_utc": "2026-11-27T23:19:49.938799+00:00",
+  "evaluated_at_utc": "2026-11-27T23:21:40.060069+00:00",
   "model": "qwen3:4b-instruct",
   "endpoint": "http://127.0.0.1:11434",
   "dataset_sha256": "facc727b8f88f14e8d2bfb14891967dde62af85c34035a41f5ba7340054aa2a4",
   "dataset_license": "CC0-1.0",
+  "reproducibility": {
+    "python_version": "3.14.2",
+    "platform": {
+      "system": "Darwin",
+      "release": "23.6.0",
+      "machine": "arm64"
+    },
+    "pypdf_version": "6.21.4",
+    "system_prompt_sha256": "03890ef19dc4ce1f3d94ae6558db463c86035ca90bd30b1457ec81be645e3ff5",
+    "response_schema_sha256": "72159201204193870e89f54cc5a6f1e58f894d23a9d5ced83736914098ed7f35",
+    "response_schema_serialization": "UTF-8 JSON; sorted keys; separators comma/colon; ensure_ascii false",
+    "inference_options": {
+      "temperature": 0,
+      "seed": 0,
+      "num_ctx": 8192,
+      "num_predict": 6000
+    },
+    "inference_options_source": "OllamaClient.extract request options",
+    "timeout_seconds": 120,
+    "client_class": "OllamaClient"
+  },
   "method": "Production PDF/model pipeline; exact duplicate-aware extraction; independent labels",
-  "duration_seconds": 117.707,
+  "duration_seconds": 71.254,
   "thresholds": {
     "extraction_f1": 0.9,
     "category_accuracy": 0.8,
@@ -50,7 +71,7 @@
       "end_to_end_category_recall": 1.0,
       "incomplete": false,
       "extraction_error_count": 0,
-      "duration_seconds": 30.895
+      "duration_seconds": 23.13
     },
     {
       "id": "north-pine-multipage",
@@ -71,7 +92,7 @@
       "end_to_end_category_recall": 0.8333333333333334,
       "incomplete": false,
       "extraction_error_count": 0,
-      "duration_seconds": 64.362
+      "duration_seconds": 24.921
     },
     {
       "id": "cedar-coast-dr-cr",
@@ -92,7 +113,7 @@
       "end_to_end_category_recall": 0.8333333333333334,
       "incomplete": false,
       "extraction_error_count": 0,
-      "duration_seconds": 22.448
+      "duration_seconds": 23.199
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "model": "qwen3:4b-instruct",
+  "fixture": "evaluation/fixtures/coast-maple.pdf",
+  "real_local_inference": true,
+  "pending_rows": 6,
+  "exact_matches": 6,
+  "correct_categories": 6,
+  "exported_debits": 5,
+  "credits_excluded": 1,
+  "repeat_import_skipped": 5,
+  "distinct_identical_purchases": 2,
+  "temporary_storage_only": true
+}
