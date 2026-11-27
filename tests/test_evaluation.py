@@ -51,6 +51,22 @@ class ScoreTests(unittest.TestCase):
 
 
 class DatasetTests(unittest.TestCase):
+    def test_pdf_signature_ignores_serialization_but_detects_layout_change(self):
+        from pypdf import PdfReader, PdfWriter
+        from scripts.generate_fixtures import pdf_signature
+
+        source = Path(__file__).resolve().parents[1] / "evaluation" / "fixtures" / "coast-maple.pdf"
+        with tempfile.TemporaryDirectory() as temp:
+            rewritten = Path(temp) / "rewritten.pdf"
+            writer = PdfWriter()
+            writer.clone_document_from_reader(PdfReader(source))
+            writer.write(rewritten)
+            self.assertNotEqual(source.read_bytes(), rewritten.read_bytes())
+            self.assertEqual(pdf_signature(source), pdf_signature(rewritten))
+            writer.pages[0].mediabox.upper_right = (500, 792)
+            writer.write(rewritten)
+            self.assertNotEqual(pdf_signature(source), pdf_signature(rewritten))
+
     @patch("bank_statement_parser.pipeline.parse_statement")
     def test_micro_average_and_incomplete_guard(self, parse):
         with tempfile.TemporaryDirectory() as temp:
@@ -73,6 +89,14 @@ class DatasetTests(unittest.TestCase):
             self.assertFalse(report["meets_reference_thresholds"])
             self.assertEqual(report["model"], "unit-test-stub")
             self.assertEqual(len(report["dataset_sha256"]), 64)
+            metadata = report["reproducibility"]
+            self.assertEqual(len(metadata["system_prompt_sha256"]), 64)
+            self.assertEqual(len(metadata["response_schema_sha256"]), 64)
+            self.assertEqual(metadata["client_class"], "TestClient")
+            self.assertIn("python_version", metadata)
+            self.assertIn("pypdf_version", metadata)
+            self.assertNotIn("node", metadata["platform"])
+            self.assertNotIn(str(Path.home()), json.dumps(metadata))
 
     def test_checked_in_dataset_contains_real_pdf_signatures_and_balanced_labels(self):
         manifest_path = Path(__file__).resolve().parents[1] / "evaluation" / "manifest.json"

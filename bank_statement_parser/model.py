@@ -15,6 +15,7 @@ CATEGORIES = [
     "health", "entertainment", "income", "fees", "transfer", "other",
 ]
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+DEFAULT_MODEL = "qwen3:4b-instruct"
 
 
 class ModelError(ValueError):
@@ -111,7 +112,7 @@ For a page with no transactions, return an empty transactions array.
 
 
 class OllamaClient:
-    def __init__(self, base_url="http://127.0.0.1:11434", model="qwen2.5:1.5b", timeout=120):
+    def __init__(self, base_url="http://127.0.0.1:11434", model=DEFAULT_MODEL, timeout=120):
         self.base_url = validate_base_url(base_url)
         if not isinstance(model, str) or not model.strip() or len(model) > 200 or any(ord(c) < 32 for c in model):
             raise ModelError("A nonempty local model name is required.")

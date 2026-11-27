@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import platform
 import time
 
 
@@ -71,6 +72,31 @@ def score_transactions(expected, predicted):
     })
 
 
+def reproducibility_metadata(client):
+    """Identify the runtime and exact prompt/schema without recording host paths."""
+    from pypdf import __version__ as pypdf_version
+    from .model import RESPONSE_SCHEMA, SYSTEM_PROMPT
+
+    schema_bytes = json.dumps(
+        RESPONSE_SCHEMA, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    return {
+        "python_version": platform.python_version(),
+        "platform": {
+            "system": platform.system(), "release": platform.release(),
+            "machine": platform.machine(),
+        },
+        "pypdf_version": pypdf_version,
+        "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
+        "response_schema_sha256": hashlib.sha256(schema_bytes).hexdigest(),
+        "response_schema_serialization": "UTF-8 JSON; sorted keys; separators comma/colon; ensure_ascii false",
+        "inference_options": {"temperature": 0, "seed": 0, "num_ctx": 8192, "num_predict": 6000},
+        "inference_options_source": "OllamaClient.extract request options",
+        "timeout_seconds": getattr(client, "timeout", None),
+        "client_class": type(client).__name__,
+    }
+
+
 def evaluate_dataset(manifest_path, client):
     """Run the production pipeline. Never supply labels to the model.
 
@@ -79,6 +105,7 @@ def evaluate_dataset(manifest_path, client):
     """
     from .pipeline import parse_statement
 
+    reproducibility = reproducibility_metadata(client)
     manifest_path = Path(manifest_path)
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
@@ -116,6 +143,7 @@ def evaluate_dataset(manifest_path, client):
         "endpoint": getattr(client, "base_url", "unspecified"),
         "dataset_sha256": digest.hexdigest(),
         "dataset_license": manifest.get("license", "unspecified"),
+        "reproducibility": reproducibility,
         "method": "Production PDF/model pipeline; exact duplicate-aware extraction; independent labels",
         "duration_seconds": round(time.perf_counter() - started, 3),
         "thresholds": thresholds,

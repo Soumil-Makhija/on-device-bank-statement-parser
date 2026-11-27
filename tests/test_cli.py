@@ -97,6 +97,30 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.call("review", self.path, "--approve", "ffff")[0], 1)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_evaluation_saves_report_and_fails_thresholds_without_review_schema(self):
+        report = {"schema_version": 1, "totals": {"extraction_f1": 0.5},
+                  "meets_reference_thresholds": False}
+        report_path = Path(self.directory.name) / "results.json"
+        with patch("bank_statement_parser.evaluation.evaluate_dataset", return_value=report):
+            code, _, err = self.call("evaluate", "--output", report_path)
+        self.assertEqual(code, 1)
+        self.assertEqual(err, "")
+        self.assertEqual(json.loads(report_path.read_text()), report)
+
+    def test_reject_and_acknowledge_together_persist_final_decision(self):
+        review = sample_review()
+        review.update(incomplete=True, warnings_acknowledged=False)
+        write_json(self.path, review, force=True)
+        row_id = review["transactions"][0]["id"]
+        code, _, _ = self.call("review", self.path, "--reject", row_id, "--acknowledge-warnings")
+        self.assertEqual(code, 0)
+        self.assertTrue(load_review(self.path)["warnings_acknowledged"])
+
+    def test_default_is_measured_four_billion_parameter_model(self):
+        from bank_statement_parser.cli import make_parser
+        self.assertEqual(make_parser().parse_args(["parse", "x.pdf", "-o", "x.json"]).model,
+                         "qwen3:4b-instruct")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,12 +21,19 @@ Generate the same bytes with:
 python -m pip install 'reportlab>=4,<5'
 python scripts/generate_fixtures.py
 python scripts/generate_fixtures.py --check
+# Optional byte check when using the same ReportLab and zlib build:
+python scripts/generate_fixtures.py --check-bytes
 ```
 
 ReportLab's invariant PDF mode fixes internal dates and document identifiers.
-PDF bytes can still differ between ReportLab versions. A report hashes the
-manifest, relative PDF filenames, and actual PDF bytes to identify the evaluated
-dataset. Ground-truth labels never enter model prompts.
+`--check` regenerates into temporary storage and verifies exact labels, decoded
+PDF drawing instructions, page dimensions, font/resources, extracted text and
+document metadata. The Windows zlib build can compress identical instructions
+into different bytes, so cross-platform CI checks decoded content. It does not
+rewrite the checked-in PDFs. `--check-bytes` additionally requires identical file
+serialization and is intended for matching ReportLab/zlib builds. A report hashes
+the manifest, relative PDF filenames, and actual PDF bytes to identify the exact
+dataset used for inference. Ground-truth labels never enter model prompts.
 
 Run a real local model through the production PDF and validation pipeline:
 

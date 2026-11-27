@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -11,6 +12,8 @@ import tempfile
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
+from pypdf import PdfReader
+from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject, StreamObject
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,20 +172,75 @@ def generate(output):
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
+def _pdf_value(value):
+    """Compare PDF resources by value, independent of object IDs/compression."""
+    if isinstance(value, IndirectObject):
+        return _pdf_value(value.get_object())
+    if isinstance(value, StreamObject):
+        return {
+            "decoded_stream_sha256": hashlib.sha256(value.get_data()).hexdigest(),
+            "dictionary": {str(key): _pdf_value(item) for key, item in value.items()
+                           if str(key) not in {"/Length", "/Filter", "/DecodeParms"}},
+        }
+    if isinstance(value, DictionaryObject):
+        return {str(key): _pdf_value(item) for key, item in value.items()}
+    if isinstance(value, ArrayObject):
+        return [_pdf_value(item) for item in value]
+    if isinstance(value, bytes):
+        return value.hex()
+    return str(value)
+
+
+def pdf_signature(path):
+    """Fingerprint decoded drawing instructions, layout, fonts, text, metadata.
+
+    ReportLab invariant mode fixes dates/IDs but zlib can emit different compressed
+    bytes on different operating systems. Comparing decoded instructions and all
+    resources preserves meaningful layout/content checks without requiring one
+    system's DEFLATE implementation.
+    """
+    reader = PdfReader(path)
+    return {
+        "metadata": _pdf_value(reader.metadata or DictionaryObject()),
+        "pages": [{
+            "mediabox": [str(value) for value in page.mediabox],
+            "cropbox": [str(value) for value in page.cropbox],
+            "rotation": str(page.get("/Rotate", 0)),
+            "decoded_content_sha256": hashlib.sha256(page.get_contents().get_data()).hexdigest(),
+            "resources": _pdf_value(page["/Resources"]),
+            "text": page.extract_text(),
+        } for page in reader.pages],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="verify fixture bytes without rewriting checked-in files")
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--check", action="store_true", help="verify identical PDF drawing instructions, layout, text, metadata and labels without rewriting")
+    checks.add_argument("--check-bytes", action="store_true", help="require byte-identical PDFs too (same ReportLab/zlib build)")
     args = parser.parse_args()
-    if args.check:
+    if args.check or args.check_bytes:
         with tempfile.TemporaryDirectory(prefix="bank-statement-fixtures-") as temp:
             generated = Path(temp)
             generate(generated)
-            relative_paths = [Path("manifest.json")] + [Path(case["pdf"]) for case in CASES]
-            mismatches = [str(path) for path in relative_paths
-                          if not (OUT / path).is_file() or (OUT / path).read_bytes() != (generated / path).read_bytes()]
+            mismatches = []
+            manifest = Path("manifest.json")
+            if not (OUT / manifest).is_file() or (OUT / manifest).read_bytes() != (generated / manifest).read_bytes():
+                mismatches.append(str(manifest))
+            for case in CASES:
+                path = Path(case["pdf"])
+                if not (OUT / path).is_file():
+                    mismatches.append(str(path))
+                elif args.check_bytes:
+                    if (OUT / path).read_bytes() != (generated / path).read_bytes():
+                        mismatches.append(str(path))
+                elif pdf_signature(OUT / path) != pdf_signature(generated / path):
+                    mismatches.append(str(path))
             if mismatches:
-                parser.exit(1, "Fixture bytes differ: " + ", ".join(mismatches) + "\n")
-        print("Verified 3 synthetic PDF files and manifest are byte-identical.")
+                parser.exit(1, "Fixture " + ("bytes" if args.check_bytes else "content/layout/metadata")
+                            + " differ: " + ", ".join(mismatches) + "\n")
+        print("Verified 3 synthetic PDFs and manifest: "
+              + ("byte-identical." if args.check_bytes else "identical decoded drawing instructions, layout, resources, text and metadata."))
         return
     generate(OUT)
     print("Generated 3 synthetic statements (4 pages) and 18 transaction labels.")

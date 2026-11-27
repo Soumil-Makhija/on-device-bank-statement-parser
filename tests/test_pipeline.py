@@ -107,7 +107,7 @@ class ModelTests(unittest.TestCase):
 
     def test_local_model_preflight_runs_once_per_model_and_never_contains_statement(self):
         result = {"transactions": []}
-        client = OllamaClient()
+        client = OllamaClient(model="qwen2.5:1.5b")
         client._opener = FakeOpener(json.dumps({"done": True, "message": {"content": json.dumps(result)}}).encode())
         client.extract("PRIVATE ACCOUNT DATA", "CAD", 1)
         client.extract("SECOND PAGE", "CAD", 2)

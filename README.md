@@ -25,13 +25,13 @@ bank-statement --help
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. You can also run `python -m bank_statement_parser` from the checkout.
 
-Install [Ollama](https://ollama.com/) separately and download the model once with `ollama pull qwen2.5:1.5b`. Run its server bound to loopback, with cloud disabled:
+Install [Ollama](https://ollama.com/) separately and download the model once with `ollama pull qwen3:4b-instruct`. Run its server bound to loopback, with cloud disabled:
 
 ```sh
 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 ollama serve
 ```
 
-Use an existing local server if one is running. Downloading tools and models requires internet access; parsing uses the installed local model. The parser never downloads models. `--model`, `--base-url`, and `--timeout` configure inference. Only HTTP loopback origins are accepted; proxies and redirects are disabled.
+Use an existing local server if one is running. Downloading tools and models requires internet access; parsing uses the installed local model. The parser never downloads models. `--model`, `--base-url`, and `--timeout` configure inference. Only HTTP loopback origins are accepted; proxies and redirects are disabled. Before sending statement text, a metadata request verifies the selected model is a local GGUF model and rejects cloud model metadata.
 
 ## Try a synthetic statement
 
@@ -96,12 +96,14 @@ Use a separate ledger to explore synthetic data. Pocket Ledger uses one currency
 python -m pip install '.[dev]'
 python scripts/generate_fixtures.py --check
 bank-statement evaluate --dataset evaluation/manifest.json \
-  --model qwen2.5:1.5b -o private/evaluation.json
+  --model qwen3:4b-instruct -o private/evaluation.json
 ```
 
 Evaluation runs the production PDF, inference and validation pipeline. It reports exact extraction precision/recall/F1 using a multiset of date, normalized description, amount and direction. Category accuracy uses correctly extracted rows as its denominator; end-to-end category recall also counts missing rows. The report records dataset hash, model, time, thresholds, per-case counts and failures. A failed reference threshold returns exit code 1 while still saving the report.
 
-Recorded results and their runtime details are in [evaluation/results](evaluation/results). This tiny dataset measures the included synthetic layouts. It cannot establish accuracy on your bank's PDFs. Temperature zero improves reproducibility but does not guarantee identical output across runtime, hardware or model versions.
+Recorded results and their runtime details are in [evaluation/results](evaluation/results). The default Qwen3 4B model achieved **94.4% extraction F1**, **94.1% category accuracy** on exact matches, and **88.9% end-to-end category recall**. One wrapped description was incomplete and one matched row had the wrong category. The smaller Qwen2.5 1.5B model failed the reference checks (59.3% F1, 37.5% category accuracy); its report is retained.
+
+This tiny dataset measures the included synthetic layouts. It cannot establish accuracy on your bank's PDFs. Temperature zero improves reproducibility but does not guarantee identical output across runtime, hardware or model versions.
 
 ## Validation and privacy
 
@@ -127,6 +129,7 @@ Overlapping statement periods or regenerated PDFs may produce different IDs for 
 python -m pip install '.[dev]'
 python -m unittest discover -s tests -v
 python scripts/generate_fixtures.py --check
+python scripts/verify_pocket_ledger.py --pocket-ledger ../pocket-ledger
 ```
 
 CI tests Python 3.10 and 3.14 on Linux, macOS and Windows, including installation and the console entry point. Deterministic tests use synthetic PDFs and provider responses; CI does not download or run a model. The separate recorded evaluation provides real-model evidence.

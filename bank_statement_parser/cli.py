@@ -14,7 +14,7 @@ from .core import (
     export_csv, reconcile_balances, update_transaction, validate_candidate,
     validate_review, write_json, write_report_json,
 )
-from .model import OllamaClient
+from .model import DEFAULT_MODEL, OllamaClient
 from .pdf import extract_pdf_bytes, read_pdf_bytes
 from .pipeline import parse_statement
 
@@ -30,7 +30,7 @@ def load_review(path: Path) -> dict:
 
 
 def add_model_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--model", default="qwen2.5:1.5b", help="Installed local Ollama model")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Installed local Ollama model (default {DEFAULT_MODEL})")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434", help="Loopback Ollama URL only")
     parser.add_argument("--timeout", type=float, default=120, help="Request timeout in seconds (1-180)")
 
@@ -57,15 +57,22 @@ def make_parser() -> argparse.ArgumentParser:
     edit = sub.add_parser("edit", help="Correct one row; changes return it to pending review")
     edit.add_argument("file", type=Path)
     edit.add_argument("id")
-    for field in ("date", "description", "amount", "category", "direction"):
-        edit.add_argument("--" + field)
+    field_help = {"date": "YYYY-MM-DD", "amount": "Positive decimal dollars, e.g. 4.85",
+                  "description": "Merchant description, up to 240 characters"}
+    for field in ("date", "description", "amount"):
+        edit.add_argument("--" + field, help=field_help[field])
+    from .core import CATEGORIES
+    edit.add_argument("--category", choices=CATEGORIES)
+    edit.add_argument("--direction", choices=("debit", "credit"))
     edit.add_argument("--approve", action="store_true", help="Approve the corrected values")
     add = sub.add_parser("add", help="Add a missed row, anchored to the original PDF")
     add.add_argument("file", type=Path)
     add.add_argument("--pdf", type=Path, required=True)
     add.add_argument("--page", type=int, required=True)
-    for field in ("date", "description", "amount", "direction", "category", "evidence"):
-        add.add_argument("--" + field, required=True)
+    for field in ("date", "description", "amount", "evidence"):
+        add.add_argument("--" + field, required=True, help=field_help.get(field, "Exact complete row from the source page"))
+    add.add_argument("--category", choices=CATEGORIES, required=True)
+    add.add_argument("--direction", choices=("debit", "credit"), required=True)
     add.add_argument("--password", action="store_true")
     export = sub.add_parser("export", help="Export approved debits to Pocket Ledger CSV")
     export.add_argument("file", type=Path)
