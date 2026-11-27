@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "on-device-bank-statement-parser"
+version = "1.0.0"
+description = "Local model PDF statement extraction, human review, and Pocket Ledger export."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Soumil Makhija"}]
+dependencies = ["pypdf>=6.1,<7"]
+
+[project.optional-dependencies]
+dev = ["reportlab>=4.2,<5", "pypdfium2>=4.30,<6"]
+
+[project.scripts]
+bank-statement = "bank_statement_parser.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bank_statement_parser*"]

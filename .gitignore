@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.DS_Store
+.coverage
+.pytest_cache/
+private/
+output/
+tmp/
+*.pdf
+!evaluation/fixtures/*.pdf
+*.csv
+*.review.json

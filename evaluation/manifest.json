@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "license": "CC0-1.0",
+  "description": "18 fictional CAD transactions in three invented Canadian bank-style statements, four pages.",
+  "cases": [
+    {
+      "id": "coast-maple-columns",
+      "pdf": "fixtures/coast-maple.pdf",
+      "currency": "CAD",
+      "opening_balance_minor": 100000,
+      "closing_balance_minor": 329778,
+      "transactions": [
+        {
+          "date": "2026-10-02",
+          "description": "Harbour Coffee",
+          "amount_minor": 485,
+          "direction": "debit",
+          "category": "food"
+        },
+        {
+          "date": "2026-10-03",
+          "description": "Maple Grocery Market",
+          "amount_minor": 8267,
+          "direction": "debit",
+          "category": "groceries"
+        },
+        {
+          "date": "2026-10-05",
+          "description": "Employer Payroll",
+          "amount_minor": 250000,
+          "direction": "credit",
+          "category": "income"
+        },
+        {
+          "date": "2026-10-08",
+          "description": "City Transit Pass",
+          "amount_minor": 10500,
+          "direction": "debit",
+          "category": "transport"
+        },
+        {
+          "date": "2026-10-12",
+          "description": "Harbour Coffee",
+          "amount_minor": 485,
+          "direction": "debit",
+          "category": "food"
+        },
+        {
+          "date": "2026-10-12",
+          "description": "Harbour Coffee",
+          "amount_minor": 485,
+          "direction": "debit",
+          "category": "food"
+        }
+      ]
+    },
+    {
+      "id": "north-pine-multipage",
+      "pdf": "fixtures/north-pine.pdf",
+      "currency": "CAD",
+      "opening_balance_minor": 200000,
+      "closing_balance_minor": 260802,
+      "transactions": [
+        {
+          "date": "2026-10-01",
+          "description": "Apartment Rent",
+          "amount_minor": 120000,
+          "direction": "debit",
+          "category": "housing"
+        },
+        {
+          "date": "2026-10-06",
+          "description": "Northern Electric Utility",
+          "amount_minor": 6480,
+          "direction": "debit",
+          "category": "utilities"
+        },
+        {
+          "date": "2026-10-09",
+          "description": "Pine Pharmacy",
+          "amount_minor": 2199,
+          "direction": "debit",
+          "category": "health"
+        },
+        {
+          "date": "2026-10-15",
+          "description": "Employer Payroll",
+          "amount_minor": 200000,
+          "direction": "credit",
+          "category": "income"
+        },
+        {
+          "date": "2026-10-18",
+          "description": "Cinema Ticket",
+          "amount_minor": 1800,
+          "direction": "debit",
+          "category": "entertainment"
+        },
+        {
+          "date": "2026-10-22",
+          "description": "Trail Clothing Store",
+          "amount_minor": 8719,
+          "direction": "debit",
+          "category": "shopping"
+        }
+      ]
+    },
+    {
+      "id": "cedar-coast-dr-cr",
+      "pdf": "fixtures/cedar-coast.pdf",
+      "currency": "CAD",
+      "opening_balance_minor": 50000,
+      "closing_balance_minor": 103626,
+      "transactions": [
+        {
+          "date": "2026-11-02",
+          "description": "Monthly Account Fee",
+          "amount_minor": 1295,
+          "direction": "debit",
+          "category": "fees"
+        },
+        {
+          "date": "2026-11-04",
+          "description": "Savings Transfer",
+          "amount_minor": 60000,
+          "direction": "credit",
+          "category": "transfer"
+        },
+        {
+          "date": "2026-11-05",
+          "description": "Cedar Grocery Market",
+          "amount_minor": 4260,
+          "direction": "debit",
+          "category": "groceries"
+        },
+        {
+          "date": "2026-11-07",
+          "description": "Book Shop",
+          "amount_minor": 2999,
+          "direction": "debit",
+          "category": "shopping"
+        },
+        {
+          "date": "2026-11-10",
+          "description": "Grocery Refund",
+          "amount_minor": 4260,
+          "direction": "credit",
+          "category": "groceries"
+        },
+        {
+          "date": "2026-11-12",
+          "description": "Lunch Cafe",
+          "amount_minor": 2080,
+          "direction": "debit",
+          "category": "food"
+        }
+      ]
+    }
+  ]
+}
